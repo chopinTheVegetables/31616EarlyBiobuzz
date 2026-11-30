@@ -43,11 +43,11 @@ public class XanderTeleOp extends OpMode {
     public void loop() {
         //intake controls
         if(gamepad1.right_trigger > 0.1){
-            intake.setPower(gamepad1.right_trigger);
+            intake.setIntakePower(gamepad1.right_trigger);
         }else if(gamepad1.left_trigger > 0.15){
-            intake.setPower(-gamepad1.left_trigger);
+            intake.setIntakePower(-gamepad1.left_trigger);
         }else{
-            intake.setPower(0);
+            intake.setIntakePower(0);
         }
         if(gamepad1.bWasReleased()){
             flowerDeployed =! flowerDeployed;

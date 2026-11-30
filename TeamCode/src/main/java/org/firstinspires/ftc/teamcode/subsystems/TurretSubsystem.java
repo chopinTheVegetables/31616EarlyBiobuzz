@@ -1,9 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static org.firstinspires.ftc.teamcode.utils.RobotConfig.counterRollerMotorName;
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.flywheelMotorName;
-import static org.firstinspires.ftc.teamcode.utils.RobotConfig.lowerRedHiveAim;
-import static org.firstinspires.ftc.teamcode.utils.RobotConfig.motorToCounterRollerGearRatio;
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.servoMultiplier;
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.turretRotName;
 
@@ -19,53 +16,38 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.utils.RegressionTable;
 import org.firstinspires.ftc.teamcode.utils.RobotConfig;
-import org.opencv.core.Mat;
 
 @Configurable
 public class TurretSubsystem {
-    DcMotorEx mainFlywheel, counterRoller;
-    Servo turretRotation;
+    DcMotorEx pollenFlywheel;
+    Servo pollenTurretRotation;
     ShootingZone zoneDetector;
     Follower follower;
 
-    // constants for main flywheel
-    public static double counterRollerConst = 1.7;
+    // constants for pollen flywheel
     public static double mkV = 0.0015; // Default baseline for 6000 RPM motors
     public static double mkP = 0.0005;
     public static double mkI = 0.0;
     public static double mkD = 0.0;
-    //constants for counterroller pid + kV
-    public static double ckV = 0.0003;
-    public static double ckP = 0.0005;
-    public static double ckI = 0.0;
-    public static double ckD = 0.0;
 
     private double targetVelocity = 0.0;
     ///TUNING PIDS REQUIRES THESE PID DECLERATIONS TO BE MOVED TO calculatePowers()
-    Controller mainPower = Controller.pid(mkP, mkI, mkD)
+    Controller pollenPID = Controller.pid(mkP, mkI, mkD)
             .plus(Controller.proportionalFeedforward(mkV));
-    Controller subPower = Controller.pid(ckP, ckI, ckD)
-            .plus(Controller.proportionalFeedforward(ckV));
 
 
     public TurretSubsystem(HardwareMap hardwareMap, Follower follower, RobotConfig.Alliance alliance){
-        mainFlywheel = hardwareMap.get(DcMotorEx.class, flywheelMotorName);
-        counterRoller = hardwareMap.get(DcMotorEx.class, counterRollerMotorName);
-        counterRoller.setDirection(DcMotorSimple.Direction.REVERSE);
+        pollenFlywheel = hardwareMap.get(DcMotorEx.class, flywheelMotorName);
+        pollenFlywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        pollenFlywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        pollenTurretRotation = hardwareMap.get(Servo.class, turretRotName);
+        pollenTurretRotation.setDirection(Servo.Direction.FORWARD);
+        pollenTurretRotation.setPosition(0.5);
 
-        turretRotation = hardwareMap.get(Servo.class, turretRotName);
-        turretRotation.setDirection(Servo.Direction.REVERSE);
 
-        mainFlywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        counterRoller.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
-        counterRoller.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        mainFlywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         this.follower = follower;
-        turretRotation.setPosition(0.5);
         zoneDetector = new ShootingZone(follower, alliance);
         //this.follower = follower;
-
     }
 
     public double calculateAimAngle() {
@@ -96,7 +78,7 @@ public class TurretSubsystem {
     // Centers the calculation at the 0.5 servo midpoint position
     public void autoAimTurretNoSOTM() {
             double servoPosition = 0.5 + (calculateAimAngle() * servoMultiplier);
-            turretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
+            pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
     }
     public double getDist(){
         Pose currentPose = follower.pose();
@@ -110,30 +92,23 @@ public class TurretSubsystem {
     }
     public void manualAngleSet(double theta) {
             double servoPosition = 0.5 + (theta * servoMultiplier);
-            turretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
+            pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
     }
     public void setBothFlywheelsEven(double mainFlywheelSpeed){ this.targetVelocity = mainFlywheelSpeed; }
 
-    public double getMainFlywheelVelocity(){ return mainFlywheel.getVelocity() / 28 * 60 * (66.0 / 40.0); }
-    public double getCounterRollerVelocity(){ return counterRoller.getVelocity() / 28 * 60 * motorToCounterRollerGearRatio; }
+    public double getMainFlywheelVelocity(){ return pollenFlywheel.getVelocity() / 28 * 60; }
 
     public void calculatePowers() {
         if (targetVelocity <= 0) {
-            mainFlywheel.setPower(0);
-            counterRoller.setPower(0);
+            pollenFlywheel.setPower(0);
             return;
         }
-
         // RPM --> Ticks per second
-        double targetMainTicks = (targetVelocity * (40.0 / 66.0) * 28.0) / 60.0;
-        double targetSubTicks = ((targetVelocity * counterRollerConst) * motorToCounterRollerGearRatio * 28.0) / 60.0;
+        double targetMainTicks = (targetVelocity * 28.0) / 60.0;
         //pid calculations
-        double mainPow = mainPower.calculate(targetMainTicks - mainFlywheel.getVelocity(), targetMainTicks);
-        double subPow = subPower.calculate(targetSubTicks - Math.abs(counterRoller.getVelocity()), targetSubTicks);
-
+        double mainPow = pollenPID.calculate(targetMainTicks - pollenFlywheel.getVelocity(), targetMainTicks);
         //clippingx
-        mainFlywheel.setPower(Math.max(0, Math.min(1, mainPow)));
-        counterRoller.setPower(Math.max(0, Math.min(1, subPow)));
+        pollenFlywheel.setPower(Math.max(0, Math.min(1, mainPow)));
     }
     public ShootingZone.ZoneState getAimState(){
         zoneDetector.hiveAimingTargetBasedOnZones();
