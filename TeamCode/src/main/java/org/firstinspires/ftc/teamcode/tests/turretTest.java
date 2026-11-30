@@ -4,6 +4,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
@@ -11,6 +12,8 @@ import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.utils.RobotConfig;
 @TeleOp
 public class turretTest extends OpMode {
+    ElapsedTime loopTimer = new ElapsedTime();
+
     TurretSubsystem turret;
     Follower f;
     int angle = 0;
@@ -21,13 +24,15 @@ public class turretTest extends OpMode {
     @Override
     public void init() {
          f = Constants.create(hardwareMap);
-         f.setPose(new Pose(54, 9, Math.toRadians(0)));
+         f.setPose(new Pose(54, 9, Math.toRadians(90)));
          turret = new TurretSubsystem(hardwareMap, f, RobotConfig.Alliance.RED);
          intake = new IntakeSubsystem(hardwareMap);
     }
 
     @Override
     public void loop() {
+        double loopTimeMs = loopTimer.milliseconds();
+        loopTimer.reset();
         if(gamepad1.right_trigger > 0.1){
             intake.setPower(gamepad1.right_trigger);
         }else if(gamepad1.left_trigger > 0.15){
@@ -57,6 +62,9 @@ public class turretTest extends OpMode {
         telemetry.addData("rpm target", turret.getRPMtarget());
         telemetry.addData("rpm", turret.getMainFlywheelVelocity());
         telemetry.addData("cr", turret.getCounterRollerVelocity());
+        telemetry.addData("Loop Time (ms)", "%.2f", loopTimeMs);
+        telemetry.addData("Loop Rate (Hz)", "%.1f", 1000.0 / loopTimeMs);
+        telemetry.update();
         if(gamepad1.yWasReleased()){
             shootingON = !shootingON;
         }
