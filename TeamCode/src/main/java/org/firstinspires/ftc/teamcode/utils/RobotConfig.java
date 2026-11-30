@@ -3,22 +3,21 @@ package org.firstinspires.ftc.teamcode.utils;
 import com.pedropathing.math.Pose;
 
 public class RobotConfig {
-    public static final String intakeRName = "intakeR";
-    public static final String intakeLName = "intakeL";
+    //intakestuff
+    public static final String transferName = "transfer";
+    public static final String intakeName = "intake";
+    public static final String flowerRampName = "flower";
     public static final double intakeMotorEncoderRes = 145.1;
+    public static final String gateServoName = "gate";
+    //turret
 
-    public static final String flywheelMotorName = "flywheel";
-    public static final String counterRollerMotorName = "flywheel2";
-    ///FLYWHEELS SCHEMATICS
-    public static double motorToFlywheelGearRatio = 66/40;
-    public static double motorToCounterRollerGearRatio = 1;
-
-    public static double mainFlywheelSize = 2; //inches
-    public static double counterRollerSize = 1; //inches
-
+    public static final String flywheelMotorName = "shooter";
     public static final String turretRotName = "turret";
-    public static int turretRotationDegrees = 160;
+
+    public static int turretRotationDegrees = 180;
     public static double servoMultiplier = 1.0/turretRotationDegrees; //1 div by servo range (deg)
+
+
     //LL
     public static final String LLname = "limelight";
     public static final double LLtiltAngle = 30;
@@ -48,7 +47,6 @@ public class RobotConfig {
         RED, BLUE
     }
     public static final String allianceKey = "allianceRedOrBlue";
-    public static final String gateServoName = "gate";
 
 
 
