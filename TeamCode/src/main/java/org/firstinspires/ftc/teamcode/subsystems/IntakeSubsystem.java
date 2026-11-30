@@ -1,9 +1,17 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static org.firstinspires.ftc.teamcode.utils.RobotConfig.gateServoName;
-import static org.firstinspires.ftc.teamcode.utils.RobotConfig.intakeLName;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.flowerRampDeployVal;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.flowerRampName;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.flowerRampRetractVal;
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.intakeMotorEncoderRes;
-import static org.firstinspires.ftc.teamcode.utils.RobotConfig.intakeRName;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.intakeName;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.nectarGateCloseVal;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.nectarGateOpenVal;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.nectarGateServoName;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.pollenGateCloseVal;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.pollenGateOpenVal;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.pollenGateServoName;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.transferName;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -13,35 +21,86 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 public class IntakeSubsystem {
     ///PLUG ENCODER INTO RIGHT PORT
-    DcMotorEx rIntake;
-    DcMotorEx lIntake;
-    Servo gateServo;
-    private double p = 0;
-    private double i = 0;
-    private double d = 0;
-    private double targetRPM = 0;
+    DcMotorEx intake;
+    DcMotorEx transfer;
+    Servo pollenGateServo;
+    Servo nectarGateServo;
+    Servo flowerRamp;
+
     public IntakeSubsystem(HardwareMap hardwareMap){
-        rIntake = hardwareMap.get(DcMotorEx.class, intakeRName);
-        lIntake = hardwareMap.get(DcMotorEx.class, intakeLName);
-        lIntake.setDirection(DcMotorSimple.Direction.REVERSE);
-        gateServo = hardwareMap.get(Servo.class, gateServoName);
+        intake = hardwareMap.get(DcMotorEx.class, intakeName);
+        transfer = hardwareMap.get(DcMotorEx.class, transferName);
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
+        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
+        pollenGateServo = hardwareMap.get(Servo.class, pollenGateServoName);
+        flowerRamp = hardwareMap.get(Servo.class, flowerRampName);
+        nectarGateServo = hardwareMap.get(Servo.class, nectarGateServoName);
+
     }
 
-    public void setVel(double targetVel){
-        targetRPM = targetVel;
-        rIntake.setVelocity(targetVel*intakeMotorEncoderRes/60);
-        lIntake.setPower(rIntake.getPower());
+    /**
+     * sets the intake to a specified power
+     * @param power is the power (-1 to 1)
+     */
+    public void setIntakePower(double power){
+        intake.setPower(power);
     }
-    public void setPower(double power){
-        rIntake.setPower(power);
-        lIntake.setPower(power);
+    /**
+     * sets the transfer to a specified power
+     * @param power is the power (-1 to 1)
+     */
+    public void setTransferPower(double power){
+        transfer.setPower(power);
     }
-    public void closeGate(){
-        gateServo.setPosition(0.5);
+
+    /**
+     * stops all intake components
+     */
+    public void stopAll(){
+        intake.setPower(0);
+        transfer.setPower(0);
     }
-    public void openGate(){
-        gateServo.setPosition(1);
+
+    /**
+     * closes the nectar servo gate
+     */
+    public void closeNectarGate(){
+        nectarGateServo.setPosition(nectarGateCloseVal);
     }
+
+    /**
+     * opens the nectar servo gate
+     */
+    public void openNectarGate(){
+        nectarGateServo.setPosition(nectarGateOpenVal);
+    }
+    /**
+     * closes the pollen servo gate
+     */
+    public void closePollenGate(){
+        pollenGateServo.setPosition(pollenGateCloseVal);
+    }
+
+    /**
+     * opens the pollen servo gate
+     */
+    public void openPollenGate(){
+        pollenGateServo.setPosition(pollenGateOpenVal);
+    }
+
+    /**
+     * moves the flower ramp down to the ground
+     */
+    public void deployFlowerRamp(){
+        flowerRamp.setPosition(flowerRampDeployVal);
+    }
+    /**
+     * moves the flower ramp up away from the ground
+     */
+    public void retractFlowerRamp(){
+        flowerRamp.setPosition(flowerRampRetractVal);
+    }
+
 
 
 }
