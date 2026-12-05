@@ -34,7 +34,7 @@ public class IntakeSubsystem {
         transfer.setDirection(DcMotorSimple.Direction.REVERSE);
         pollenGateServo = hardwareMap.get(Servo.class, pollenGateServoName);
         flowerRamp = hardwareMap.get(Servo.class, flowerRampName);
-        nectarGateServo = hardwareMap.get(Servo.class, nectarGateServoName);
+        //nectarGateServo = hardwareMap.get(Servo.class, nectarGateServoName);
 
     }
 

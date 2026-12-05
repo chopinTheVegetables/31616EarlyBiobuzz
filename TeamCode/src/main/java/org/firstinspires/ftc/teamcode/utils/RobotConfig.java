@@ -22,7 +22,7 @@ public class RobotConfig {
     //turret
 
     public static final String flywheelMotorName = "shooter";
-    public static final String turretRotName = "turret";
+    public static final String pollenTurretRotName = "pollenTurretRot";
 
     public static int turretRotationDegrees = 180;
     public static double servoMultiplier = 1.0/turretRotationDegrees; //1 div by servo range (deg)

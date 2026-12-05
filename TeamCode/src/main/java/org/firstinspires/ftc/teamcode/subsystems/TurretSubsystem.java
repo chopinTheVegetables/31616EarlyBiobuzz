@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.flywheelMotorName;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.pollenTurretRotName;
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.servoMultiplier;
-import static org.firstinspires.ftc.teamcode.utils.RobotConfig.turretRotName;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.controllers.Controller;
@@ -25,22 +25,21 @@ public class TurretSubsystem {
     Follower follower;
 
     // constants for pollen flywheel
-    public static double mkV = 0.0015; // Default baseline for 6000 RPM motors
-    public static double mkP = 0.0005;
+    public static double mkV = 0.003; // Default baseline for 6000 RPM motors is 0.0015
+    public static double mkP = 0.0004;
     public static double mkI = 0.0;
     public static double mkD = 0.0;
 
     private double targetVelocity = 0.0;
     ///TUNING PIDS REQUIRES THESE PID DECLERATIONS TO BE MOVED TO calculatePowers()
     Controller pollenPID = Controller.pid(mkP, mkI, mkD)
-            .plus(Controller.proportionalFeedforward(mkV));
-
+                    .plus(Controller.proportionalFeedforward(mkV));
 
     public TurretSubsystem(HardwareMap hardwareMap, Follower follower, RobotConfig.Alliance alliance){
         pollenFlywheel = hardwareMap.get(DcMotorEx.class, flywheelMotorName);
         pollenFlywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         pollenFlywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        pollenTurretRotation = hardwareMap.get(Servo.class, turretRotName);
+        pollenTurretRotation = hardwareMap.get(Servo.class, pollenTurretRotName);
         pollenTurretRotation.setDirection(Servo.Direction.FORWARD);
         pollenTurretRotation.setPosition(0.5);
 
@@ -105,6 +104,7 @@ public class TurretSubsystem {
         }
         // RPM --> Ticks per second
         double targetMainTicks = (targetVelocity * 28.0) / 60.0;
+
         //pid calculations
         double mainPow = pollenPID.calculate(targetMainTicks - pollenFlywheel.getVelocity(), targetMainTicks);
         //clippingx
