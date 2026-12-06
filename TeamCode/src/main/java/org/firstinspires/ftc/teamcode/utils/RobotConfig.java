@@ -4,8 +4,8 @@ import com.pedropathing.math.Pose;
 
 public class RobotConfig {
     //intakestuff
-    public static double pollenGateCloseVal = 0;
-    public static double pollenGateOpenVal = 1;
+    public static double pollenGateCloseVal = 1;
+    public static double pollenGateOpenVal = 0;
     public static double nectarGateCloseVal = 0;
     public static double nectarGateOpenVal = 1;
     public static double flowerRampDeployVal = 0;

@@ -35,7 +35,7 @@ public class IntakeSubsystem {
         pollenGateServo = hardwareMap.get(Servo.class, pollenGateServoName);
         flowerRamp = hardwareMap.get(Servo.class, flowerRampName);
         //nectarGateServo = hardwareMap.get(Servo.class, nectarGateServoName);
-
+        pollenGateServo.setPosition(pollenGateCloseVal);
     }
 
     /**

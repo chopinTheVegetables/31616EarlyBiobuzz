@@ -43,6 +43,11 @@ public class XanderTeleOp extends OpMode {
             intake.setIntakePower(0);
             intake.setTransferPower(0);
         }
+        if(gamepad1.x){
+            intake.openPollenGate();
+        }else{
+            intake.closePollenGate();
+        }
 
         if(gamepad1.dpadUpWasReleased()){
             mainRPM += 100;
