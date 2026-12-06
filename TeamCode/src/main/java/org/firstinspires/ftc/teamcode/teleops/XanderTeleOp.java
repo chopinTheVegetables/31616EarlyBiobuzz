@@ -20,7 +20,7 @@ public class XanderTeleOp extends OpMode {
     IntakeSubsystem intake;
     TurretSubsystem turret;
     Follower f;
-    private double  mainRPM = 2550;
+    private double  mainRPM = 0;
     @Override
     public void init() {
         //pedro pathing follower
@@ -55,8 +55,13 @@ public class XanderTeleOp extends OpMode {
             mainRPM -= 100;
         }
         //turret.autoAimTurretNoSOTM();
+        if(gamepad1.a){
+            f.setHeading(-turret.calculateGlobalAimAngle());
+        }
+        else {
+            ManualDrive.driveOrHold(f, -gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
+        }
 
-        ManualDrive.driveOrHold(f, -gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
         f.update();
         //telemetry
         telemetry.addData("main flywheel", turret.getMainFlywheelVelocity());
@@ -64,7 +69,7 @@ public class XanderTeleOp extends OpMode {
         telemetry.addData("dist", turret.getDist());
         telemetry.update();
         //setting powers to the flywheels
-        turret.setBothFlywheelsEven(mainRPM);
+        turret.setBothFlywheelsEven(turret.getFlywheelSpeedUsingRegression() + mainRPM);
         turret.calculatePowers();
     }
 }
