@@ -40,8 +40,7 @@ public class TurretSubsystem {
         pollenFlywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         pollenFlywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         pollenTurretRotation = hardwareMap.get(Servo.class, pollenTurretRotName);
-        pollenTurretRotation.setDirection(Servo.Direction.FORWARD);
-        pollenTurretRotation.setPosition(0.5);
+        pollenTurretRotation.setDirection(Servo.Direction.REVERSE);
 
 
         this.follower = follower;
@@ -55,12 +54,7 @@ public class TurretSubsystem {
         double globalTargetAngle = Math.toDegrees(Math.atan2(targetPose.y() - currentPose.y(), targetPose.x() - currentPose.x()));
         return wrapDegrees(globalTargetAngle- Math.toDegrees(currentPose.heading()));
     }
-    public double calculateGlobalAimAngle() {
-        Pose currentPose = follower.pose();
-        Pose targetPose = zoneDetector.hiveAimingTargetBasedOnZones();
-        double globalTargetAngle = Math.toDegrees(Math.atan2(targetPose.y() - currentPose.y(), targetPose.x() - currentPose.x()));
-        return wrapDegrees(-globalTargetAngle);
-    }
+
     public static double wrapDegrees(double degrees) {
         degrees = (degrees + 180.0) % 360.0;
         if (degrees < 0) {

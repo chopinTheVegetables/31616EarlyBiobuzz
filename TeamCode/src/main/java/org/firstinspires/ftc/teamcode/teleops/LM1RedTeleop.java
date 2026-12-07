@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.teleops;
 
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.allianceKey;
 
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -18,6 +19,7 @@ public class LM1RedTeleop extends OpMode {
     TurretSubsystem turret;
     Follower f;
     private double  mainRPM = 0;
+    boolean flowerDeployed = false;
     @Override
     public void init() {
         //pedro pathing follower
@@ -45,19 +47,24 @@ public class LM1RedTeleop extends OpMode {
         }else{
             intake.closePollenGate();
         }
-
         if(gamepad2.dpadUpWasReleased()){
             mainRPM += 100;
         }else if(gamepad2.dpadDownWasReleased()){
             mainRPM -= 100;
         }
+        if(gamepad2.yWasReleased()){
+            flowerDeployed = !flowerDeployed;
+        }
+        if(flowerDeployed == true){
+            intake.deployFlowerRamp();
+        }
+        else{
+            intake.retractFlowerRamp();
+        }
+
         //turret.autoAimTurretNoSOTM();
-        if(gamepad1.a){
-            f.setHeading(-turret.calculateGlobalAimAngle());
-        }
-        else {
-            ManualDrive.fieldCentric(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x, f.pose().heading());
-        }
+        DrivePowers powers = ManualDrive.fieldCentric(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x, f.pose().heading());
+        f.manual(powers);
         f.update();
         //telemetry
         telemetry.addData("main flywheel", turret.getMainFlywheelVelocity());

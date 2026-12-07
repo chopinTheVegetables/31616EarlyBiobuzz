@@ -1,7 +1,8 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.flowerRampDeployVal;
-import static org.firstinspires.ftc.teamcode.utils.RobotConfig.flowerRampName;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.flowerRampNameL;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.flowerRampNameR;
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.flowerRampRetractVal;
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.intakeMotorEncoderRes;
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.intakeName;
@@ -18,6 +19,8 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.utils.RegressionTable;
+
 
 public class IntakeSubsystem {
     ///PLUG ENCODER INTO RIGHT PORT
@@ -25,7 +28,9 @@ public class IntakeSubsystem {
     DcMotorEx transfer;
     Servo pollenGateServo;
     Servo nectarGateServo;
-    Servo flowerRamp;
+    Servo flowerRampR;
+    Servo flowerRampL;
+
 
     public IntakeSubsystem(HardwareMap hardwareMap){
         intake = hardwareMap.get(DcMotorEx.class, intakeName);
@@ -33,7 +38,11 @@ public class IntakeSubsystem {
         intake.setDirection(DcMotorSimple.Direction.REVERSE);
         transfer.setDirection(DcMotorSimple.Direction.REVERSE);
         pollenGateServo = hardwareMap.get(Servo.class, pollenGateServoName);
-        flowerRamp = hardwareMap.get(Servo.class, flowerRampName);
+        flowerRampL = hardwareMap.get(Servo.class, flowerRampNameL);
+        flowerRampR = hardwareMap.get(Servo.class, flowerRampNameR);
+        flowerRampL.setDirection(Servo.Direction.REVERSE);
+        flowerRampL.setDirection(Servo.Direction.FORWARD);
+
         //nectarGateServo = hardwareMap.get(Servo.class, nectarGateServoName);
         pollenGateServo.setPosition(pollenGateCloseVal);
     }
@@ -92,13 +101,17 @@ public class IntakeSubsystem {
      * moves the flower ramp down to the ground
      */
     public void deployFlowerRamp(){
-        flowerRamp.setPosition(flowerRampDeployVal);
+        flowerRampR.setPosition(flowerRampDeployVal);
+        flowerRampL.setPosition(flowerRampRetractVal);
     }
     /**
      * moves the flower ramp up away from the ground
      */
     public void retractFlowerRamp(){
-        flowerRamp.setPosition(flowerRampRetractVal);
+        flowerRampR.setPosition(flowerRampRetractVal);
+        flowerRampL.setPosition(flowerRampDeployVal);
+
+
     }
 
 

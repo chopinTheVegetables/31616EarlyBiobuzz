@@ -21,6 +21,8 @@ public class XanderTeleOp extends OpMode {
     TurretSubsystem turret;
     Follower f;
     private double  mainRPM = 0;
+    boolean flowerDeployed = false;
+    double servoPos = 0;
     @Override
     public void init() {
         //pedro pathing follower
@@ -29,8 +31,8 @@ public class XanderTeleOp extends OpMode {
         intake = new IntakeSubsystem(hardwareMap);
         //turret subsystem
         turret = new TurretSubsystem(hardwareMap,f, (RobotConfig.Alliance)blackboard.get(allianceKey));
+        intake.retractFlowerRamp();
     }
-
     @Override
     public void loop() {
         //intake controls
@@ -48,22 +50,25 @@ public class XanderTeleOp extends OpMode {
         }else{
             intake.closePollenGate();
         }
-
+        if(gamepad1.yWasReleased()){
+            flowerDeployed = !flowerDeployed;
+        }
+        if(flowerDeployed == true){
+            intake.deployFlowerRamp();
+        }else{
+            intake.retractFlowerRamp();
+        }
         if(gamepad1.dpadUpWasReleased()){
             mainRPM += 100;
         }else if(gamepad1.dpadDownWasReleased()){
             mainRPM -= 100;
         }
-        //turret.autoAimTurretNoSOTM();
-        if(gamepad1.a){
-            f.setHeading(-turret.calculateGlobalAimAngle());
-        }
-        else {
+        turret.autoAimTurretNoSOTM();
             ManualDrive.driveOrHold(f, -gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
-        }
 
         f.update();
         //telemetry
+        telemetry.addData("angle", turret.calculateAimAngle());
         telemetry.addData("main flywheel", turret.getMainFlywheelVelocity());
         telemetry.addData("target", mainRPM);
         telemetry.addData("dist", turret.getDist());

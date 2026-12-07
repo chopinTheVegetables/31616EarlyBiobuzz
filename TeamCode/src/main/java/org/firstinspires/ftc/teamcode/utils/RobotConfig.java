@@ -14,7 +14,9 @@ public class RobotConfig {
 
     public static final String transferName = "transfer";
     public static final String intakeName = "intake";
-    public static final String flowerRampName = "flower";
+    public static final String flowerRampNameR = "flowerR";
+    public static final String flowerRampNameL = "flowerL";
+
     public static final double intakeMotorEncoderRes = 145.1;
     public static final String pollenGateServoName = "PollenGate";
     public static final String nectarGateServoName = "NectarGate";
