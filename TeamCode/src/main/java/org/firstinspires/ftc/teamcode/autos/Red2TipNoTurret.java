@@ -4,6 +4,7 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.interpolator.Interpolator;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -16,7 +17,9 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.utils.RobotConfig;
 
+import java.util.Timer;
 
+@Autonomous
 public class Red2TipNoTurret extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -66,12 +69,97 @@ public class Red2TipNoTurret extends OpMode {
     @Override
     public void init() {
         f = Constants.create(hardwareMap);
+        f.setPose(start);
         turret = new TurretSubsystem(hardwareMap, f, RobotConfig.Alliance.RED); //TODO change this based on allaince
-        intake.
+        intake = new IntakeSubsystem(hardwareMap);
+        timer = new ElapsedTime();
+
+        //set up for success
+        intake.closePollenGate();
+        turret.setBothFlywheelsEven(2500);
+    }
+    @Override
+    public void start(){
+        timer.reset();
     }
 
     @Override
     public void loop() {
+        switch (autoState){
+            case 0: //wait for flywheel to speed up
+                if(timer.seconds() > 1){
+                    //opens everything to prepare to shoot right away when hitting state 1
+                    intake.openPollenGate();
+                    timer.reset();
+                    autoState = 1;
+                    break;
+                }
+                else{
+                    break;
+                }
+            case 1: //fires the preloaded pollen
+                if(timer.seconds() > 2){
+                    //prepares for intaking from the corner
+                    intake.closePollenGate();
+                    intake.setTransferPower(0.7);
+                    intake.setIntakePower(1);
+
+                    //set new follower target
+                    f.follow(cornerIntake());
+
+                    //sets new state
+                    timer.reset();
+                    autoState = 2;
+                    break;
+                }else{
+                    //shoots when the timer is less than 2 secs
+                    intake.setTransferPower(1);
+                    break;
+                }
+            case 2: //intakes pollen and sets follower to move to the other side of the hive
+                if(f.atParametricEnd() || timer.seconds() > 3){
+                    //reduce intake speed to draw less current
+                    intake.setTransferPower(0.3);
+                    intake.setIntakePower(1);
+                    //start moving to other side of hive
+                    f.follow(driveToShoot2());
+
+                    //reset and move on
+                    timer.reset();
+                    autoState = 3;
+                    break;
+                }else{
+                    break;
+                }
+            case 3: //prepares to shoot next 4 pollen
+                if(f.atParametricEnd()){
+                    intake.stopAll();
+                    intake.openPollenGate();
+
+                    //reset and move on
+                    timer.reset();
+                    autoState = 4;
+                    break;
+                }else{
+                    break;
+                }
+            case 4: //shoots second round of pollen
+                if(timer.seconds() < 2){
+                    //shoot while under 2 seconds timer.
+                    intake.setTransferPower(1);
+                    intake.setIntakePower(0.8);
+                }else{
+                    timer.reset();
+                    autoState = 5;
+                    break;
+                }
+        }
+
+
+        //stuff to run every time
+        f.update();
+        turret.calculatePowers();
+        //turret.autoAimTurretNoSOTM();
 
     }
 }
