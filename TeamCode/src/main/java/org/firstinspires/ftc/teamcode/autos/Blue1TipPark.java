@@ -19,7 +19,7 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.utils.RobotConfig;
 
-@Autonomous(name = "BlueTipPark", group = "Autonomous")
+@Autonomous(name = "Blue1TipPark")
 public class Blue1TipPark extends LinearOpMode {
     Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();

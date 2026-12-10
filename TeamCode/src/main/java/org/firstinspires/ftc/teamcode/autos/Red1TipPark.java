@@ -19,7 +19,7 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.utils.RobotConfig;
 
-@Autonomous(name = "Red1TipPark", group = "Autonomous")
+@Autonomous(name = "Red1TipPark")
 public class Red1TipPark extends LinearOpMode {
     Follower follower;
 
