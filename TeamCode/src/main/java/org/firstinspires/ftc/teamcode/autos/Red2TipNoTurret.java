@@ -76,6 +76,7 @@ public class Red2TipNoTurret extends OpMode {
 
         //set up for success
         intake.closePollenGate();
+        intake.retractFlowerRamp();
         turret.setBothFlywheelsEven(2500);
     }
     @Override
@@ -136,6 +137,8 @@ public class Red2TipNoTurret extends OpMode {
                     intake.stopAll();
                     intake.openPollenGate();
 
+                    //lowers flower intake to intake pollen for later
+                    intake.deployFlowerRamp();
                     //reset and move on
                     timer.reset();
                     autoState = 4;
@@ -143,16 +146,65 @@ public class Red2TipNoTurret extends OpMode {
                 }else{
                     break;
                 }
-            case 4: //shoots second round of pollen
+            case 4: //shoots second round of pollen & start moving towards
                 if(timer.seconds() < 2){
                     //shoot while under 2 seconds timer.
                     intake.setTransferPower(1);
                     intake.setIntakePower(0.8);
+                    break;
                 }else{
+                    intake.closePollenGate();
+                    //go to intake from flower
+                    f.follow(flowerIntake());
+                    //reset stuff
                     timer.reset();
                     autoState = 5;
                     break;
                 }
+            case 5:// flower intake with the robot (intake deployed in state 3)
+                if(f.atParametricEnd() || timer.seconds() > 4){
+                    //just follows path, lets intake continue running
+                    f.follow(shoot3());
+
+                    timer.reset();
+                    autoState = 6;
+                    break;
+                }else{
+                    break;
+                }
+            case 6: //prepares to shoot last round of pollen
+                if(f.atParametricEnd() || timer.seconds() > 2){
+                    intake.openPollenGate();
+
+                    //resets for last firing
+                    timer.reset();
+                    autoState = 7;
+                    break;
+
+                }else{
+                    intake.stopAll();
+                    break;
+                }
+            case 7: //fires last round
+                if(timer.seconds() < 2){
+                    //while timer isnt running out fire balls
+                    intake.setIntakePower(1);
+                    intake.setTransferPower(1);
+                    break;
+                }else{
+                    //when timer is done follow the path to park
+                    f.follow(park());
+                    autoState = 8;
+                    break;
+                }
+            case 8:
+                if(f.atParametricEnd()){
+                    terminateOpModeNow();
+                }
+
+
+
+
         }
 
 
