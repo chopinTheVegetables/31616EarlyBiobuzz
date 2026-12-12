@@ -1,14 +1,14 @@
 package org.firstinspires.ftc.teamcode.autos;
 
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.allianceKey;
+
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -17,13 +17,11 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.utils.RobotConfig;
 
-import java.util.Timer;
-
 @Autonomous
 public class Red2TipNoTurret extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56, 9, 90);
+    private final Pose start = poseFactory.of(56, 9, 180);
     private final Pose cornerIntake = poseFactory.of(9, 9, 180);
     private final Pose cornerIntakeSegment1Start = poseFactory.of(9, 9, 90);
     private final Pose cornerIntakeSegment1End = poseFactory.of(9, 9, 180);
@@ -34,14 +32,17 @@ public class Red2TipNoTurret extends OpMode {
     private final Pose flowerIntake = poseFactory.of(47.2879, 129.9869, 90.7782);
     private final Pose flowerIntakeControl1 = poseFactory.of(47.7903, 93.001, 0);
     private final Pose shoot3Start = poseFactory.of(47.2879, 129.9869, 90);
-    private final Pose shoot3 = poseFactory.of(32.9339, 128.489, -51);
+    private final Pose shoot3 = poseFactory.of(42, 132, -51);
     private final Pose shoot3Control1 = poseFactory.of(44.1926, 88.2528, 0);
-    private final Pose parkStart = poseFactory.of(32.9339, 128.489, 0);
+    private final Pose parkStart = poseFactory.of(42, 132, 0);
     private final Pose park = poseFactory.of(9.3339, 118.7014, 0);
     private final Pose parkControl1 = poseFactory.of(18.8645, 131.5135, 0);
 
     public Path cornerIntake() {
-        return Paths.line(start, cornerIntake).heading(Interpolator.piecewise().until(0.8571, Interpolator.linear(cornerIntakeSegment1Start, cornerIntakeSegment1End)).until(1, Interpolator.tangent));
+        return Paths.line(start, cornerIntake).constant(cornerIntake)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(0.6)
+                );
     }
 
     public Path driveToShoot2() {
@@ -49,7 +50,11 @@ public class Red2TipNoTurret extends OpMode {
     }
 
     public Path flowerIntake() {
-        return Paths.curve(driveToShoot2, flowerIntakeControl1, flowerIntake).tangent();
+        return Paths.curve(driveToShoot2, flowerIntakeControl1, flowerIntake).tangent()
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(0.4)
+                );
+
     }
 
     public Path shoot3() {
@@ -71,13 +76,14 @@ public class Red2TipNoTurret extends OpMode {
         f = Constants.create(hardwareMap);
         f.setPose(start);
         turret = new TurretSubsystem(hardwareMap, f, RobotConfig.Alliance.RED); //TODO change this based on allaince
+        blackboard.put(allianceKey, RobotConfig.Alliance.RED);
         intake = new IntakeSubsystem(hardwareMap);
         timer = new ElapsedTime();
-
+        turret.autoAimTurretNoSOTMRED();
         //set up for success
         intake.closePollenGate();
         intake.retractFlowerRamp();
-        turret.setBothFlywheelsEven(2500);
+        turret.setBothFlywheelsEven(2550);
     }
     @Override
     public void start(){
@@ -102,7 +108,7 @@ public class Red2TipNoTurret extends OpMode {
                 if(timer.seconds() > 2){
                     //prepares for intaking from the corner
                     intake.closePollenGate();
-                    intake.setTransferPower(0.7);
+                    intake.setTransferPower(1);
                     intake.setIntakePower(1);
 
                     //set new follower target
@@ -120,6 +126,7 @@ public class Red2TipNoTurret extends OpMode {
             case 2: //intakes pollen and sets follower to move to the other side of the hive
                 if(f.atParametricEnd() || timer.seconds() > 3){
                     //reduce intake speed to draw less current
+                    turret.setBothFlywheelsEven(2500);
                     intake.setTransferPower(0.3);
                     intake.setIntakePower(1);
                     //start moving to other side of hive
@@ -133,7 +140,7 @@ public class Red2TipNoTurret extends OpMode {
                     break;
                 }
             case 3: //prepares to shoot next 4 pollen
-                if(f.atParametricEnd()){
+                if(f.atParametricEnd() && timer.seconds() > 5){
                     intake.stopAll();
                     intake.openPollenGate();
 
@@ -148,9 +155,10 @@ public class Red2TipNoTurret extends OpMode {
                 }
             case 4: //shoots second round of pollen & start moving towards
                 if(timer.seconds() < 2){
+                    turret.setBothFlywheelsEven(2600);
                     //shoot while under 2 seconds timer.
                     intake.setTransferPower(1);
-                    intake.setIntakePower(0.8);
+                    intake.setIntakePower(1);
                     break;
                 }else{
                     intake.closePollenGate();
@@ -162,7 +170,7 @@ public class Red2TipNoTurret extends OpMode {
                     break;
                 }
             case 5:// flower intake with the robot (intake deployed in state 3)
-                if(f.atParametricEnd() || timer.seconds() > 4){
+                if(f.atParametricEnd() && timer.seconds() > 6){
                     //just follows path, lets intake continue running
                     f.follow(shoot3());
 
@@ -173,7 +181,7 @@ public class Red2TipNoTurret extends OpMode {
                     break;
                 }
             case 6: //prepares to shoot last round of pollen
-                if(f.atParametricEnd() || timer.seconds() > 2){
+                if(f.atParametricEnd() && timer.seconds() > 3){
                     intake.openPollenGate();
 
                     //resets for last firing
@@ -182,7 +190,6 @@ public class Red2TipNoTurret extends OpMode {
                     break;
 
                 }else{
-                    intake.stopAll();
                     break;
                 }
             case 7: //fires last round
@@ -193,6 +200,7 @@ public class Red2TipNoTurret extends OpMode {
                     break;
                 }else{
                     //when timer is done follow the path to park
+                    intake.retractFlowerRamp();
                     f.follow(park());
                     autoState = 8;
                     break;
@@ -201,17 +209,13 @@ public class Red2TipNoTurret extends OpMode {
                 if(f.atParametricEnd()){
                     terminateOpModeNow();
                 }
-
-
-
-
         }
 
 
         //stuff to run every time
         f.update();
         turret.calculatePowers();
-        //turret.autoAimTurretNoSOTM();
+        turret.autoAimTurretNoSOTMRED();
 
     }
 }

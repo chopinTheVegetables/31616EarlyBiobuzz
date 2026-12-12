@@ -10,7 +10,6 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -33,7 +32,7 @@ public class TurretSubsystem {
     private double targetVelocity = 0.0;
     ///TUNING PIDS REQUIRES THESE PID DECLERATIONS TO BE MOVED TO calculatePowers()
     Controller pollenPID = Controller.pid(mkP, mkI, mkD)
-                    .plus(Controller.proportionalFeedforward(mkV));
+            .plus(Controller.proportionalFeedforward(mkV));
 
     public TurretSubsystem(HardwareMap hardwareMap, Follower follower, RobotConfig.Alliance alliance){
         pollenFlywheel = hardwareMap.get(DcMotorEx.class, flywheelMotorName);
@@ -48,11 +47,17 @@ public class TurretSubsystem {
         //this.follower = follower;
     }
 
-    public double calculateAimAngle() {
+    public double calculateAimAngleRED() {
         Pose currentPose = follower.pose();
         Pose targetPose = zoneDetector.hiveAimingTargetBasedOnZones();
-        double globalTargetAngle = Math.toDegrees(Math.atan2(targetPose.y() - currentPose.y(), targetPose.x() - currentPose.x()));
-        return wrapDegrees(globalTargetAngle- Math.toDegrees(currentPose.heading()));
+        double globalTargetAngle = Math.toDegrees(Math.atan2(targetPose.x() - currentPose.x(),  targetPose.y() - currentPose.y()));
+        return wrapDegrees(-globalTargetAngle -(270 + Math.toDegrees(currentPose.heading())));
+    }
+    public double calculateAimAngleBLUE() {
+        Pose currentPose = follower.pose();
+        Pose targetPose = zoneDetector.hiveAimingTargetBasedOnZones();
+        double globalTargetAngle = Math.toDegrees(Math.atan2(targetPose.x() - currentPose.x(),  targetPose.y() - currentPose.y()));
+        return wrapDegrees(-globalTargetAngle - (270 + Math.toDegrees(currentPose.heading())));
     }
 
     public static double wrapDegrees(double degrees) {
@@ -75,9 +80,13 @@ public class TurretSubsystem {
         return RegressionTable.getTarget(getDist());
     }
     // Centers the calculation at the 0.5 servo midpoint position
-    public void autoAimTurretNoSOTM() {
-            double servoPosition = 0.5 + (calculateAimAngle() * servoMultiplier);
-            pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
+    public void autoAimTurretNoSOTMRED() {
+        double servoPosition = 0.5 + (calculateAimAngleRED() * servoMultiplier);
+        pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
+    }
+    public void autoAimTurretNoSOTMBLUE() {
+        double servoPosition = 0.5 + (calculateAimAngleBLUE() * servoMultiplier);
+        pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
     }
     public double getDist(){
         Pose currentPose = follower.pose();
@@ -90,8 +99,8 @@ public class TurretSubsystem {
         }
     }
     public void manualAngleSet(double theta) {
-            double servoPosition = 0.5 + (theta * servoMultiplier);
-            pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
+        double servoPosition = 0.5 + (theta * servoMultiplier);
+        pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
     }
     public void setBothFlywheelsEven(double mainFlywheelSpeed){ this.targetVelocity = mainFlywheelSpeed; }
 
@@ -113,5 +122,8 @@ public class TurretSubsystem {
     public ShootingZone.ZoneState getAimState(){
         zoneDetector.hiveAimingTargetBasedOnZones();
         return zoneDetector.getTarget();
+    }
+    public Pose targetPose(){
+        return zoneDetector.getTargetPose();
     }
 }

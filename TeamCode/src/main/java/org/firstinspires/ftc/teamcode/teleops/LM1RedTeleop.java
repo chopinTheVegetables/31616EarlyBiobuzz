@@ -5,11 +5,13 @@ import static org.firstinspires.ftc.teamcode.utils.RobotConfig.allianceKey;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.ShootingZone;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.utils.RobotConfig;
 
@@ -61,8 +63,14 @@ public class LM1RedTeleop extends OpMode {
         else{
             intake.retractFlowerRamp();
         }
-
-        //turret.autoAimTurretNoSOTM();
+        if(gamepad1.yWasReleased()){
+            if(turret.getAimState() == ShootingZone.ZoneState.AimingAtHighHive){
+                f.setPose(new Pose(56, 132.5, -90));
+            }else if(turret.getAimState() == ShootingZone.ZoneState.AimingAtLowHive){
+                f.setPose(new Pose(56, 9, 90));
+            }
+        }
+        turret.autoAimTurretNoSOTMRED();
         DrivePowers powers = ManualDrive.fieldCentric(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x, f.pose().heading());
         f.manual(powers);
         f.update();
