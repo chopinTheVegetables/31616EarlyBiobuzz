@@ -15,7 +15,7 @@ public class BlueFarDeadAuto extends OpMode {
     @Override
     public void init() {
         f = Constants.create(hardwareMap);
-        f.setPose(new Pose(86, 133.9, 90));
+        f.setPose(new Pose(86, 133.9, Math.toRadians(90)));
         blackboard.put(allianceKey, RobotConfig.Alliance.BLUE);
     }
     @Override
