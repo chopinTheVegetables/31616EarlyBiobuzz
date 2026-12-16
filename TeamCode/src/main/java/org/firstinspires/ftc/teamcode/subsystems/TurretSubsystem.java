@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static org.firstinspires.ftc.teamcode.utils.RobotConfig.pollenFlywheelMotorName;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.flywheelMotorName;
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.pollenTurretRotName;
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.servoMultiplier;
 
@@ -19,58 +19,45 @@ import org.firstinspires.ftc.teamcode.utils.RobotConfig;
 @Configurable
 public class TurretSubsystem {
     DcMotorEx pollenFlywheel;
-    DcMotorEx nectarFlywheel;
-
     Servo pollenTurretRotation;
     ShootingZone zoneDetector;
     Follower follower;
 
     // constants for pollen flywheel
-    public static double pkV = 0.003; // Default baseline for 6000 RPM motors is 0.0015
-    public static double pkP = 0.0004;
-    public static double pkI = 0.0;
-    public static double pkD = 0.0;
-    //constants for nectar flywheel
-    public static double nkV = 0.003; // Default baseline for 6000 RPM motors is 0.0015
-    public static double nkP = 0.0004;
-    public static double nkI = 0.0;
-    public static double nkD = 0.0;
+    public static double mkV = 0.003; // Default baseline for 6000 RPM motors is 0.0015
+    public static double mkP = 0.0004;
+    public static double mkI = 0.0;
+    public static double mkD = 0.0;
 
-    private double pollenTargetVelocity = 0.0;
-    private double nectarTargetVelocity = 0.0;
-
+    private double targetVelocity = 0.0;
     ///TUNING PIDS REQUIRES THESE PID DECLERATIONS TO BE MOVED TO calculatePowers()
-    Controller pollenPID = Controller.pid(pkP, pkI, pkD)
-                    .plus(Controller.proportionalFeedforward(pkV));
-    Controller nectarPID = Controller.pid(nkP, nkI, nkD)
-            .plus(Controller.proportionalFeedforward(nkV));
-
+    Controller pollenPID = Controller.pid(mkP, mkI, mkD)
+            .plus(Controller.proportionalFeedforward(mkV));
 
     public TurretSubsystem(HardwareMap hardwareMap, Follower follower, RobotConfig.Alliance alliance){
-        //pollen
-        pollenFlywheel = hardwareMap.get(DcMotorEx.class, pollenFlywheelMotorName);
+        pollenFlywheel = hardwareMap.get(DcMotorEx.class, flywheelMotorName);
         pollenFlywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         pollenFlywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        //pollen servo
         pollenTurretRotation = hardwareMap.get(Servo.class, pollenTurretRotName);
         pollenTurretRotation.setDirection(Servo.Direction.REVERSE);
 
-        //nectar
-        nectarFlywheel = hardwareMap.get(DcMotorEx.class, pollenFlywheelMotorName);
-        nectarFlywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        nectarFlywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        //nectar servo :skull:
 
         this.follower = follower;
         zoneDetector = new ShootingZone(follower, alliance);
         //this.follower = follower;
     }
 
-    public double calculateAimAngle() {
+    public double calculateAimAngleRED() {
         Pose currentPose = follower.pose();
         Pose targetPose = zoneDetector.hiveAimingTargetBasedOnZones();
-        double globalTargetAngle = Math.toDegrees(Math.atan2(targetPose.y() - currentPose.y(), targetPose.x() - currentPose.x()));
-        return wrapDegrees(globalTargetAngle- Math.toDegrees(currentPose.heading()));
+        double globalTargetAngle = Math.toDegrees(Math.atan2(targetPose.x() - currentPose.x(),  targetPose.y() - currentPose.y()));
+        return wrapDegrees(-globalTargetAngle -(270 + Math.toDegrees(currentPose.heading())));
+    }
+    public double calculateAimAngleBLUE() {
+        Pose currentPose = follower.pose();
+        Pose targetPose = zoneDetector.hiveAimingTargetBasedOnZones();
+        double globalTargetAngle = Math.toDegrees(Math.atan2(targetPose.x() - currentPose.x(),  targetPose.y() - currentPose.y()));
+        return wrapDegrees(-globalTargetAngle - (270 + Math.toDegrees(currentPose.heading())));
     }
 
     public static double wrapDegrees(double degrees) {
@@ -87,15 +74,19 @@ public class TurretSubsystem {
     }
 
     public double getRPMtarget(){
-        return pollenTargetVelocity;
+        return targetVelocity;
     }
     public double getFlywheelSpeedUsingRegression(){
         return RegressionTable.getTarget(getDist());
     }
     // Centers the calculation at the 0.5 servo midpoint position
-    public void autoAimTurretNoSOTM() {
-            double servoPosition = 0.5 + (calculateAimAngle() * servoMultiplier);
-            pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
+    public void autoAimTurretNoSOTMRED() {
+        double servoPosition = 0.5 + (calculateAimAngleRED() * servoMultiplier);
+        pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
+    }
+    public void autoAimTurretNoSOTMBLUE() {
+        double servoPosition = 0.5 + (calculateAimAngleBLUE() * servoMultiplier);
+        pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
     }
     public double getDist(){
         Pose currentPose = follower.pose();
@@ -108,36 +99,31 @@ public class TurretSubsystem {
         }
     }
     public void manualAngleSet(double theta) {
-            double servoPosition = 0.5 + (theta * servoMultiplier);
-            pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
+        double servoPosition = 0.5 + (theta * servoMultiplier);
+        pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
     }
-    public void setPollenFlywheel(double mainFlywheelSpeed){ this.pollenTargetVelocity = mainFlywheelSpeed; }
-    public void setNectarFlywheel(double mainFlywheelSpeed){ this.nectarTargetVelocity = mainFlywheelSpeed; }
+    public void setBothFlywheelsEven(double mainFlywheelSpeed){ this.targetVelocity = mainFlywheelSpeed; }
 
-    public double getPollenFlywheelVelocity(){ return pollenFlywheel.getVelocity() / 28 * 60; }
+    public double getMainFlywheelVelocity(){ return pollenFlywheel.getVelocity() / 28 * 60; }
 
     public void calculatePowers() {
-        if (pollenTargetVelocity <= 0) {
+        if (targetVelocity <= 0) {
             pollenFlywheel.setPower(0);
             return;
         }
         // RPM --> Ticks per second
-        double pollenTicks = (pollenTargetVelocity * 28.0) / 60.0;
-        double nectarTicks = (pollenTargetVelocity * 28.0) / 60.0;
-
+        double targetMainTicks = (targetVelocity * 28.0) / 60.0;
 
         //pid calculations
-        double pollenPow = pollenPID.calculate(pollenTicks - pollenFlywheel.getVelocity(), pollenTicks);
-        double nectarPow = pollenPID.calculate(nectarTicks - nectarFlywheel.getVelocity(), nectarTicks);
-
+        double mainPow = pollenPID.calculate(targetMainTicks - pollenFlywheel.getVelocity(), targetMainTicks);
         //clippingx
-        pollenFlywheel.setPower(Math.max(0, Math.min(1, pollenPow)));
-        pollenFlywheel.setPower(Math.max(0, Math.min(1, nectarPow)));
-
+        pollenFlywheel.setPower(Math.max(0, Math.min(1, mainPow)));
     }
-
     public ShootingZone.ZoneState getAimState(){
         zoneDetector.hiveAimingTargetBasedOnZones();
         return zoneDetector.getTarget();
+    }
+    public Pose targetPose(){
+        return zoneDetector.getTargetPose();
     }
 }

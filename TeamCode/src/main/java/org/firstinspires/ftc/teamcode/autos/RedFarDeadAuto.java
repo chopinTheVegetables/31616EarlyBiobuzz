@@ -16,7 +16,7 @@ public class RedFarDeadAuto extends OpMode {
     @Override
     public void init() {
         f = Constants.create(hardwareMap);
-        f.setPose(new Pose(63,133.9, -90));
+        f.setPose(new Pose(63,133.9, Math.toRadians(-90)));
         blackboard.put(allianceKey, RobotConfig.Alliance.RED);
     }
 

@@ -60,18 +60,26 @@ public class XanderTeleOp extends OpMode {
         }else if(gamepad1.dpadDownWasReleased()){
             mainRPM -= 100;
         }
-        turret.autoAimTurretNoSOTM();
+        turret.autoAimTurretNoSOTMRED();
             ManualDrive.driveOrHold(f, -gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
-
         f.update();
         //telemetry
-        telemetry.addData("angle", turret.calculateAimAngle());
-        telemetry.addData("main flywheel", turret.getPollenFlywheelVelocity());
+        telemetry.addData("angle", turret.calculateAimAngleRED());
+        telemetry.addData("state", turret.getAimState());
+        telemetry.addData("aim pose", turret.targetPose());
+        telemetry.addData("main flywheel", turret.getMainFlywheelVelocity());
         telemetry.addData("target", mainRPM);
         telemetry.addData("dist", turret.getDist());
+        telemetry.addData("x", f.pose().x());
+        telemetry.addData("y", f.pose().y());
+        telemetry.addData("h", Math.toDegrees(f.pose().heading()));
+
+
+
+
         telemetry.update();
         //setting powers to the flywheels
-        turret.setPollenFlywheel(turret.getFlywheelSpeedUsingRegression() + mainRPM);
+        turret.setBothFlywheelsEven(turret.getFlywheelSpeedUsingRegression() + mainRPM);
         turret.calculatePowers();
     }
 }

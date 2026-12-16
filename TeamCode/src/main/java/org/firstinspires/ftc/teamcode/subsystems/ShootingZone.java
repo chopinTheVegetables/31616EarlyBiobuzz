@@ -78,6 +78,16 @@ public class ShootingZone {
     public ZoneState getTarget(){
         return state;
     }
+    public Pose getTargetPose(){
+        if(getTarget() ==ZoneState.AimingAtHighHive){
+            return  upperHive;
+        }
+        if(getTarget() ==ZoneState.AimingAtLowHive){
+            return  lowerHive;
+        }else{
+            return new Pose(72,72);
+        }
+    }
 
 
 }
