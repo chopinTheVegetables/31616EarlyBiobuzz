@@ -67,7 +67,7 @@ public class XanderTeleOp extends OpMode {
         telemetry.addData("angle", turret.calculateAimAngleRED());
         telemetry.addData("state", turret.getAimState());
         telemetry.addData("aim pose", turret.targetPose());
-        telemetry.addData("main flywheel", turret.getMainFlywheelVelocity());
+        telemetry.addData("main flywheel", turret.getPollenFlywheelVelocity());
         telemetry.addData("target", mainRPM);
         telemetry.addData("dist", turret.getDist());
         telemetry.addData("x", f.pose().x());
@@ -79,7 +79,7 @@ public class XanderTeleOp extends OpMode {
 
         telemetry.update();
         //setting powers to the flywheels
-        turret.setBothFlywheelsEven(turret.getFlywheelSpeedUsingRegression() + mainRPM);
+        turret.setPollenFlywheel(turret.getFlywheelSpeedUsingRegression() + mainRPM);
         turret.calculatePowers();
     }
 }

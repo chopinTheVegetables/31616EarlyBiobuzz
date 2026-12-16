@@ -82,7 +82,7 @@ public class Blue2TipNoTurret extends OpMode {
         //set up for success
         intake.closePollenGate();
         intake.retractFlowerRamp();
-        turret.setBothFlywheelsEven(2550);
+        turret.setPollenFlywheel(2550);
     }
     @Override
     public void start(){
@@ -125,7 +125,7 @@ public class Blue2TipNoTurret extends OpMode {
             case 2: //intakes pollen and sets follower to move to the other side of the hive
                 if(f.atParametricEnd() || timer.seconds() > 3){
                     //reduce intake speed to draw less current
-                    turret.setBothFlywheelsEven(2500);
+                    turret.setPollenFlywheel(2500);
                     intake.setTransferPower(0.3);
                     intake.setIntakePower(1);
                     //start moving to other side of hive
@@ -154,7 +154,7 @@ public class Blue2TipNoTurret extends OpMode {
                 }
             case 4: //shoots second round of pollen & start moving towards
                 if(timer.seconds() < 2){
-                    turret.setBothFlywheelsEven(2600);
+                    turret.setPollenFlywheel(2600);
                     //shoot while under 2 seconds timer.
                     intake.setTransferPower(1);
                     intake.setIntakePower(1);
