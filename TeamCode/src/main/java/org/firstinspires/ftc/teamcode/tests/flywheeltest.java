@@ -23,9 +23,9 @@ public class flywheeltest extends OpMode {
 
     @Override
     public void loop() {
-        turret.setBothFlywheelsEven(targetspeed);
+        turret.setPollenFlywheel(targetspeed);
         turret.calculatePowers();
-        telemetry.addData("speed", turret.getMainFlywheelVelocity());
+        telemetry.addData("speed", turret.getPollenFlywheelVelocity());
         telemetry.update();
     }
 }

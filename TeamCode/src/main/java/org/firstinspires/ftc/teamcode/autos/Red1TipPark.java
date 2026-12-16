@@ -48,7 +48,7 @@ public class Red1TipPark extends LinearOpMode {
         timer = new ElapsedTime();
         waitForStart();
         intake.closePollenGate();
-        turret.setBothFlywheelsEven(2550);
+        turret.setPollenFlywheel(2550);
         timer.reset();
         while (opModeIsActive()) {
             follower.update();
@@ -90,7 +90,7 @@ public class Red1TipPark extends LinearOpMode {
                 case 3: //moves to shoot 2
                     if(!follower.isBusy()){
                         intake.stopAll();
-                        turret.setBothFlywheelsEven(0);
+                        turret.setPollenFlywheel(0);
                         ManualDrive.driveOrHold(follower,0,0,0);
                     }
 

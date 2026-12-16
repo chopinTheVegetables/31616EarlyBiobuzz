@@ -67,12 +67,12 @@ public class LM1RedTeleop extends OpMode {
         f.manual(powers);
         f.update();
         //telemetry
-        telemetry.addData("main flywheel", turret.getMainFlywheelVelocity());
+        telemetry.addData("main flywheel", turret.getPollenFlywheelVelocity());
         telemetry.addData("target", mainRPM);
         telemetry.addData("dist", turret.getDist());
         telemetry.update();
         //setting powers to the flywheels
-        turret.setBothFlywheelsEven(turret.getFlywheelSpeedUsingRegression() + mainRPM);
+        turret.setPollenFlywheel(turret.getFlywheelSpeedUsingRegression() + mainRPM);
         turret.calculatePowers();
     }
 }

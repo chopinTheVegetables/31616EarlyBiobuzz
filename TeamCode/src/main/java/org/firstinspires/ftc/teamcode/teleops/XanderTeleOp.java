@@ -2,13 +2,10 @@ package org.firstinspires.ftc.teamcode.teleops;
 
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.allianceKey;
 
-import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
@@ -69,12 +66,12 @@ public class XanderTeleOp extends OpMode {
         f.update();
         //telemetry
         telemetry.addData("angle", turret.calculateAimAngle());
-        telemetry.addData("main flywheel", turret.getMainFlywheelVelocity());
+        telemetry.addData("main flywheel", turret.getPollenFlywheelVelocity());
         telemetry.addData("target", mainRPM);
         telemetry.addData("dist", turret.getDist());
         telemetry.update();
         //setting powers to the flywheels
-        turret.setBothFlywheelsEven(turret.getFlywheelSpeedUsingRegression() + mainRPM);
+        turret.setPollenFlywheel(turret.getFlywheelSpeedUsingRegression() + mainRPM);
         turret.calculatePowers();
     }
 }

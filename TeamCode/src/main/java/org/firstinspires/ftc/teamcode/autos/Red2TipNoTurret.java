@@ -6,9 +6,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -16,8 +14,6 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.utils.RobotConfig;
-
-import java.util.Timer;
 
 @Autonomous
 public class Red2TipNoTurret extends OpMode {
@@ -77,7 +73,7 @@ public class Red2TipNoTurret extends OpMode {
         //set up for success
         intake.closePollenGate();
         intake.retractFlowerRamp();
-        turret.setBothFlywheelsEven(2500);
+        turret.setPollenFlywheel(2500);
     }
     @Override
     public void start(){

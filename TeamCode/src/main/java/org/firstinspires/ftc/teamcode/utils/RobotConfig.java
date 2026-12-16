@@ -23,7 +23,9 @@ public class RobotConfig {
 
     //turret
 
-    public static final String flywheelMotorName = "shooter";
+    public static final String pollenFlywheelMotorName = "shooter";
+    public static final String nectarFlywheelMotorName = "Nectarshooter";
+
     public static final String pollenTurretRotName = "pollenTurretRot";
 
     public static int turretRotationDegrees = 180;

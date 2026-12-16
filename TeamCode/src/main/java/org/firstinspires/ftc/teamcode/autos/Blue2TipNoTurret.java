@@ -72,7 +72,7 @@ public class Blue2TipNoTurret extends OpMode {
         //set up for success
         intake.closePollenGate();
         intake.retractFlowerRamp();
-        turret.setBothFlywheelsEven(2500);
+        turret.setPollenFlywheel(2500);
     }
     @Override
     public void start(){
