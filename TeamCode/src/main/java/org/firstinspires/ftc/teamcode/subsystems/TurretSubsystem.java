@@ -27,13 +27,13 @@ public class TurretSubsystem {
     Follower follower;
 
     // constants for pollen flywheel
-    public static double pkV = 0.003; // Default baseline for 6000 RPM motors is 0.0015
-    public static double pkP = 0.0004;
+    public static double pkV = 0.006; // Default baseline for 6000 RPM motors is 0.0015
+    public static double pkP = 0.00045;
     public static double pkI = 0.0;
     public static double pkD = 0.0;
     // constants for nectar flywheel
-    public static double nkV = 0.003; // Default baseline for 6000 RPM motors is 0.0015
-    public static double nkP = 0.0004;
+    public static double nkV = 0.006; // Default baseline for 6000 RPM motors is 0.0015
+    public static double nkP = 0.00039;
     public static double nkI = 0.0;
     public static double nkD = 0.0;
 
@@ -41,10 +41,7 @@ public class TurretSubsystem {
     private double NectarTargetVelocity = 0.0;
 
     ///TUNING PIDS REQUIRES THESE PID DECLERATIONS TO BE MOVED TO calculatePowers()
-    Controller pollenPID = Controller.pid(pkP, pkI, pkD)
-            .plus(Controller.proportionalFeedforward(pkV));
-    Controller nectarPID = Controller.pid(nkP, nkI, nkD)
-            .plus(Controller.proportionalFeedforward(nkV));
+
 
     public TurretSubsystem(HardwareMap hardwareMap, Follower follower, RobotConfig.Alliance alliance){
         pollenFlywheel = hardwareMap.get(DcMotorEx.class, pollenFlywheelMotorName);
@@ -89,9 +86,6 @@ public class TurretSubsystem {
         return Math.toDegrees(Math.atan2(targetPose.y() - currentPose.y(), targetPose.x() - currentPose.x()));
     }
 
-    public double getRPMtarget(){
-        return PollenTargetVelocity;
-    }
     public double getFlywheelSpeedUsingRegression(){
         return RegressionTable.getTarget(getDist());
     }
@@ -119,34 +113,33 @@ public class TurretSubsystem {
         pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
     }
     public void setPollenFlywheel(double mainFlywheelSpeed){ this.PollenTargetVelocity = mainFlywheelSpeed; }
-    public void setNectarFlywheel(double mainFlywheelSpeed){ this.PollenTargetVelocity = mainFlywheelSpeed; }
+    public void setNectarFlywheel(double mainFlywheelSpeed){ this.NectarTargetVelocity = mainFlywheelSpeed; }
 
     public double getPollenFlywheelVelocity(){ return pollenFlywheel.getVelocity() / 28 * 60; }
     public double getNectarFlywheelVelocity(){ return nectarFlywheel.getVelocity() / 28 * 60; }
 
     public void calculatePowers() {
+        Controller  pollenPID = Controller.pid(pkP, pkI, pkD)
+                .plus(Controller.proportionalFeedforward(pkV));
+        Controller nectarPID = Controller.pid(nkP, nkI, nkD)
+                .plus(Controller.proportionalFeedforward(nkV));
         if (PollenTargetVelocity <= 0) {
             pollenFlywheel.setPower(0);
-            return;
+        } else {
+            double pollenTicks = (PollenTargetVelocity * 28.0) / 60.0;
+            double pollenPow = pollenPID.calculate(pollenTicks - pollenFlywheel.getVelocity(), pollenTicks);
+            pollenFlywheel.setPower(Math.max(-0.5, Math.min(1, pollenPow)));
         }
+
         if (NectarTargetVelocity <= 0) {
-            pollenFlywheel.setPower(0);
-            return;
+            nectarFlywheel.setPower(0);
+        } else {
+            double nectarTicks = (NectarTargetVelocity * 28.0) / 60.0;
+            double nectarPow = nectarPID.calculate(nectarTicks - nectarFlywheel.getVelocity(), nectarTicks);
+            nectarFlywheel.setPower(Math.max(-0.5, Math.min(1, nectarPow)));
         }
-        // RPM --> Ticks per second
-        double pollenTicks = (PollenTargetVelocity * 28.0) / 60.0;
-        double nectarTicks = (PollenTargetVelocity * 28.0) / 60.0;
-
-
-        //pid calculations
-        double pollenPow = pollenPID.calculate(pollenTicks - pollenFlywheel.getVelocity(), pollenTicks);
-        double nectarPow = nectarPID.calculate(nectarTicks - nectarFlywheel.getVelocity(), nectarTicks);
-
-        //clippingx
-        pollenFlywheel.setPower(Math.max(0, Math.min(1, pollenPow)));
-        nectarFlywheel.setPower(Math.max(0, Math.min(1, nectarPow)));
-
     }
+
     public ShootingZone.ZoneState getAimState(){
         zoneDetector.hiveAimingTargetBasedOnZones();
         return zoneDetector.getTarget();

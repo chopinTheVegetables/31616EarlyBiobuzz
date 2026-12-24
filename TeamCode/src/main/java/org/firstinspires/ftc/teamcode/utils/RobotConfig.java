@@ -4,7 +4,7 @@ import com.pedropathing.math.Pose;
 
 public class RobotConfig {
     //intakestuff
-    public static double pollenGateCloseVal = 1;
+    public static double pollenGateCloseVal = 0.45;
     public static double pollenGateOpenVal = 0;
     public static double nectarGateCloseVal = 0;
     public static double nectarGateOpenVal = 1;
@@ -18,13 +18,13 @@ public class RobotConfig {
     public static final String flowerRampNameL = "flowerL";
 
     public static final double intakeMotorEncoderRes = 145.1;
-    public static final String pollenGateServoName = "PollenGate";
-    public static final String nectarGateServoName = "NectarGate";
+    public static final String pollenGateServoName = "pollenGate";
+    public static final String nectarGateServoName = "nectarGate";
 
     //turret
 
-    public static final String pollenFlywheelMotorName = "shooter";
-    public static final String nectarFlywheelMotorName = "Nectarshooter";
+    public static final String pollenFlywheelMotorName = "pollenShooter";
+    public static final String nectarFlywheelMotorName = "nectarShooter";
 
     public static final String pollenTurretRotName = "pollenTurretRot";
 

@@ -34,7 +34,7 @@ public class XanderTeleOp extends OpMode {
     public void loop() {
         //intake controls
         if(gamepad1.right_trigger > 0.1){
-            intake.setIntakePower(gamepad1.right_trigger/1.3);
+            intake.setIntakePower(gamepad1.right_trigger);
             intake.setTransferPower(gamepad1.right_trigger);
         }else if(gamepad1.left_trigger > 0.15){
             intake.setIntakePower(-gamepad1.left_trigger);
