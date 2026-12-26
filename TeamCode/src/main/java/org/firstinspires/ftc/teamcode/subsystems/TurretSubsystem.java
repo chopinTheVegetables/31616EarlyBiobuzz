@@ -58,6 +58,8 @@ public class TurretSubsystem {
         nectarTurretRotation = hardwareMap.get(Servo.class, nectarTurretRotName);
         nectarTurretRotation.setDirection(Servo.Direction.FORWARD);
         nectarTurretRotation.resetDeviceConfigurationForOpMode();
+        nectarTurretRotation.setPosition(0.5);
+
 
         nectarFlywheel = hardwareMap.get(DcMotorEx.class, nectarFlywheelMotorName);
         nectarFlywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -93,7 +95,7 @@ public class TurretSubsystem {
     }
     // Centers the calculation at the 0.5 servo midpoint position
     public void autoAimTurrets() {
-        nectarTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, 0.5 + (calculateTurretAngle(3.0) * servoMultiplier))));
+        nectarTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, 0.5 + (calculateTurretAngle(4.2) * servoMultiplier))));
         pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, 0.5 + (calculateTurretAngle(-3.0) * servoMultiplier))));
     }
     public double calculateTurretAngle(double offsetInches) {
