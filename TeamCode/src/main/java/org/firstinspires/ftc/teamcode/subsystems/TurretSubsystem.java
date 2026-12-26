@@ -60,16 +60,10 @@ public class TurretSubsystem {
         //this.follower = follower;
     }
 
-    public double calculateAimAngleRED() {
+    public double calculateAimAngle() {
         Pose currentPose = follower.pose();
         Pose targetPose = zoneDetector.hiveAimingTargetBasedOnZones();
-        double globalTargetAngle = Math.toDegrees(Math.atan2(targetPose.x() - currentPose.x(),  targetPose.y() - currentPose.y()));
-        return wrapDegrees(-globalTargetAngle -(270 + Math.toDegrees(currentPose.heading())));
-    }
-    public double calculateAimAngleBLUE() {
-        Pose currentPose = follower.pose();
-        Pose targetPose = zoneDetector.hiveAimingTargetBasedOnZones();
-        double globalTargetAngle = Math.toDegrees(Math.atan2(targetPose.x() - currentPose.x(),  targetPose.y() - currentPose.y()));
+        double globalTargetAngle = Math.toDegrees(Math.atan2(targetPose.x() - currentPose.x(), targetPose.y() - currentPose.y()));
         return wrapDegrees(-globalTargetAngle - (270 + Math.toDegrees(currentPose.heading())));
     }
 
@@ -91,11 +85,11 @@ public class TurretSubsystem {
     }
     // Centers the calculation at the 0.5 servo midpoint position
     public void autoAimTurretNoSOTMRED() {
-        double servoPosition = 0.5 + (calculateAimAngleRED() * servoMultiplier);
+        double servoPosition = 0.5 + (calculateAimAngle() * servoMultiplier);
         pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
     }
     public void autoAimTurretNoSOTMBLUE() {
-        double servoPosition = 0.5 + (calculateAimAngleBLUE() * servoMultiplier);
+        double servoPosition = 0.5 + (calculateAimAngle() * servoMultiplier);
         pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
     }
     public double getDist(){
