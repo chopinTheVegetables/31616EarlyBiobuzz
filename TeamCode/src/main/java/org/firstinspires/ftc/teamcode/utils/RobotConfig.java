@@ -27,8 +27,10 @@ public class RobotConfig {
     public static final String nectarFlywheelMotorName = "nectarShooter";
 
     public static final String pollenTurretRotName = "pollenTurretRot";
+    public static final String nectarTurretRotName = "nectarTurretRot";
 
-    public static int turretRotationDegrees = 180;
+
+    public static int turretRotationDegrees = 170;
     public static double servoMultiplier = 1.0/turretRotationDegrees; //1 div by servo range (deg)
 
 

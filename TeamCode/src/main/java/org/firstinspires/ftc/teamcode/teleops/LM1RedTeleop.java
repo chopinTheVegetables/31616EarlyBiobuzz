@@ -70,7 +70,7 @@ public class LM1RedTeleop extends OpMode {
                 f.setPose(new Pose(56, 9, 90));
             }
         }
-        turret.autoAimTurretNoSOTMRED();
+        turret.autoAimTurrets();
         DrivePowers powers = ManualDrive.fieldCentric(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x, f.pose().heading());
         f.manual(powers);
         f.update();

@@ -60,7 +60,7 @@ public class XanderTeleOp extends OpMode {
         }else if(gamepad1.dpadDownWasReleased()){
             mainRPM -= 100;
         }
-        turret.autoAimTurretNoSOTMRED();
+        turret.autoAimTurrets();
             ManualDrive.driveOrHold(f, -gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
         f.update();
         //telemetry

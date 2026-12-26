@@ -79,7 +79,7 @@ public class Red2TipNoTurret extends OpMode {
         blackboard.put(allianceKey, RobotConfig.Alliance.RED);
         intake = new IntakeSubsystem(hardwareMap);
         timer = new ElapsedTime();
-        turret.autoAimTurretNoSOTMRED();
+        turret.autoAimTurrets();
         //set up for success
         intake.closePollenGate();
         intake.retractFlowerRamp();
@@ -215,7 +215,7 @@ public class Red2TipNoTurret extends OpMode {
         //stuff to run every time
         f.update();
         turret.calculatePowers();
-        turret.autoAimTurretNoSOTMRED();
+        turret.autoAimTurrets();
 
     }
 }

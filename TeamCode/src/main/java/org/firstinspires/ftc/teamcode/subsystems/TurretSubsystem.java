@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.nectarFlywheelMotorName;
+import static org.firstinspires.ftc.teamcode.utils.RobotConfig.nectarTurretRotName;
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.pollenFlywheelMotorName;
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.pollenTurretRotName;
 import static org.firstinspires.ftc.teamcode.utils.RobotConfig.servoMultiplier;
@@ -23,6 +24,8 @@ public class TurretSubsystem {
     DcMotorEx nectarFlywheel;
 
     Servo pollenTurretRotation;
+    Servo nectarTurretRotation;
+
     ShootingZone zoneDetector;
     Follower follower;
 
@@ -48,8 +51,13 @@ public class TurretSubsystem {
         pollenFlywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         pollenFlywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         pollenTurretRotation = hardwareMap.get(Servo.class, pollenTurretRotName);
-        pollenTurretRotation.setDirection(Servo.Direction.REVERSE);
+        pollenTurretRotation.setDirection(Servo.Direction.FORWARD);
+        pollenTurretRotation.resetDeviceConfigurationForOpMode();
 
+
+        nectarTurretRotation = hardwareMap.get(Servo.class, nectarTurretRotName);
+        nectarTurretRotation.setDirection(Servo.Direction.FORWARD);
+        nectarTurretRotation.resetDeviceConfigurationForOpMode();
 
         nectarFlywheel = hardwareMap.get(DcMotorEx.class, nectarFlywheelMotorName);
         nectarFlywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -84,13 +92,15 @@ public class TurretSubsystem {
         return RegressionTable.getTarget(getDist());
     }
     // Centers the calculation at the 0.5 servo midpoint position
-    public void autoAimTurretNoSOTMRED() {
-        double servoPosition = 0.5 + (calculateAimAngle() * servoMultiplier);
-        pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
+    public void autoAimTurrets() {
+        nectarTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, 0.5 + (calculateTurretAngle(3.0) * servoMultiplier))));
+        pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, 0.5 + (calculateTurretAngle(-3.0) * servoMultiplier))));
     }
-    public void autoAimTurretNoSOTMBLUE() {
-        double servoPosition = 0.5 + (calculateAimAngle() * servoMultiplier);
-        pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
+    public double calculateTurretAngle(double offsetInches) {
+        Pose cur = follower.pose(), target = zoneDetector.hiveAimingTargetBasedOnZones();
+        double tx = cur.x() + offsetInches * Math.cos(cur.heading());
+        double ty = cur.y() + offsetInches * Math.sin(cur.heading());
+        return wrapDegrees(Math.toDegrees(Math.atan2(target.x() - tx, target.y() - ty)) + (270 + Math.toDegrees(cur.heading())));
     }
     public double getDist(){
         Pose currentPose = follower.pose();
@@ -105,6 +115,8 @@ public class TurretSubsystem {
     public void manualAngleSet(double theta) {
         double servoPosition = 0.5 + (theta * servoMultiplier);
         pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
+        nectarTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, servoPosition)));
+
     }
     public void setPollenFlywheel(double mainFlywheelSpeed){ this.PollenTargetVelocity = mainFlywheelSpeed; }
     public void setNectarFlywheel(double mainFlywheelSpeed){ this.NectarTargetVelocity = mainFlywheelSpeed; }
