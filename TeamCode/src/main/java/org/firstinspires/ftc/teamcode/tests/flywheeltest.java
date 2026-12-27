@@ -36,7 +36,7 @@ public class flywheeltest extends OpMode {
             i.closePollenGate();
         }
         if(gamepad1.right_trigger > 0.1){
-            i.setIntakePower(gamepad1.right_trigger);
+            i.setIntakePower(gamepad1.right_trigger/1.25);
             i.setTransferPower(gamepad1.right_trigger);
         }else if(gamepad1.left_trigger > 0.15){
             i.setIntakePower(-gamepad1.left_trigger);

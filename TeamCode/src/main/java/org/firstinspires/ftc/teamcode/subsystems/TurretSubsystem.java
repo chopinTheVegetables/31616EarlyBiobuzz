@@ -10,6 +10,7 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.controllers.Controller;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -70,12 +71,7 @@ public class TurretSubsystem {
         //this.follower = follower;
     }
 
-    public double calculateAimAngle() {
-        Pose currentPose = follower.pose();
-        Pose targetPose = zoneDetector.hiveAimingTargetBasedOnZones();
-        double globalTargetAngle = Math.toDegrees(Math.atan2(targetPose.x() - currentPose.x(), targetPose.y() - currentPose.y()));
-        return wrapDegrees(-globalTargetAngle - (270 + Math.toDegrees(currentPose.heading())));
-    }
+
 
     public static double wrapDegrees(double degrees) {
         degrees = (degrees + 180.0) % 360.0;
@@ -98,6 +94,18 @@ public class TurretSubsystem {
         nectarTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, 0.5 + (calculateTurretAngle(4.2) * servoMultiplier))));
         pollenTurretRotation.setPosition(Math.max(0.0, Math.min(1.0, 0.5 + (calculateTurretAngle(-3.0) * servoMultiplier))));
     }
+    /**
+     * Shifts the real target opposite to the robot's current velocity.
+     * When stopped this returns the exact original target.
+     */
+    private Pose getVirtualTarget(double leadTime) {
+        Pose realTarget = zoneDetector.hiveAimingTargetBasedOnZones();
+        Velocity vel = follower.velocity();
+        double fakeX = realTarget.x() - (vel.vx * leadTime);
+        double fakeY = realTarget.y() - (vel.vy * leadTime);
+        return new Pose(fakeX, fakeY);
+    }
+
     public double calculateTurretAngle(double offsetInches) {
         Pose cur = follower.pose(), target = zoneDetector.hiveAimingTargetBasedOnZones();
         double tx = cur.x() + offsetInches * Math.cos(cur.heading());

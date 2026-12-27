@@ -64,7 +64,6 @@ public class XanderTeleOp extends OpMode {
             ManualDrive.driveOrHold(f, -gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
         f.update();
         //telemetry
-        telemetry.addData("angle", turret.calculateAimAngle());
         telemetry.addData("state", turret.getAimState());
         telemetry.addData("aim pose", turret.targetPose());
         telemetry.addData("main flywheel", turret.getPollenFlywheelVelocity());
